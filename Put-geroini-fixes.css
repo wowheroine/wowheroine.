@@ -1,0 +1,112 @@
+/* Точечные исправления: мобильный Hero, отступ после счётчика,
+   три заголовка с лотосом. Готовые нижние блоки и слайдер не изменяются. */
+
+/* 1. Только мобильный баннер: обрезаем низ до платья, лотос не попадает в кадр. */
+@media (max-width: 768px) {
+  #top.hero {
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 941 / 1280;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  #top .hero__figure {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  #top .hero__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 32%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+  }
+
+  #top .hero__content {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 51%;
+    bottom: auto;
+    margin: 0;
+    padding: 0 var(--gutter);
+    transform: translateY(-50%);
+    text-align: center;
+  }
+
+  .hero + * { margin-top: 0; }
+}
+
+/* 2. Один комплект отступов — у секции, без удвоения внутри .proof. */
+#proof.section--proof {
+  height: auto;
+  min-height: 0;
+  padding-block: 3.5rem;
+}
+#proof .proof {
+  height: auto;
+  min-height: 0;
+  padding-block: 0;
+}
+#results.section--results { padding-top: 0; }
+
+/* Воздух между подписью счётчика и заголовком «ОТЗЫВЫ ГЕРОИНЬ». */
+#results .section-head { margin-top: 2.5rem; }
+
+/* 3. Заголовки без стеклянных плашек и декоративных чёрточек. */
+#products .section-head,
+#interaction .section-head,
+#results .section-head {
+  text-align: center;
+  width: calc(100% - 2 * var(--gutter));
+  max-width: 38rem;
+  margin: 0 auto 2.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.section .section-head h2 {
+  margin: 0;
+  text-shadow: 0 2px 18px rgba(10,5,8,.9), 0 0 4px rgba(10,5,8,.75);
+}
+
+.section .section-head::before,
+.section .section-head::after,
+.section .section-head .section-title::before,
+.section .section-head .section-title::after {
+  content: none;
+  display: none;
+}
+
+.section-head .divider-img {
+  display: block;
+  width: min(100%, 28rem);
+  height: auto;
+  margin: .5rem auto 1rem;
+  pointer-events: none;
+  user-select: none;
+}
+
+.section .section-head p {
+  margin: 0;
+  line-height: 1.65;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  text-shadow: 0 2px 12px rgba(10,5,8,.9), 0 0 3px rgba(10,5,8,.75);
+}

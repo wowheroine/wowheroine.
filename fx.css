@@ -1,0 +1,107 @@
+/* =========================================================================
+   fx.css — подсветка кнопок и карточек под курсором / при касании.
+   Палитра: #0A0705, #17110B, #30252A, #3D130E, #704B4B, #6E5E4B,
+   #9C7C61, #AF9072, #B88D78, #D7B9AD, #A99DA0, #E9DDD2.
+
+   Классы: .fx-btn / .fx-card / .fx-arrow.
+   Свечение рисуется отдельным слоем .fx-glow (его добавляет fx.js),
+   поэтому не конфликтует с существующими ::before / ::after
+   (блик кнопок .btn--shine, стрелки .blob__arrow и .frame__arrow).
+   ========================================================================= */
+
+.fx-btn,
+.fx-card,
+.fx-arrow {
+  --fx-x: 50%;
+  --fx-y: 50%;
+  --fx-a: 0; /* 0 → 1: сила свечения */
+  position: relative;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Слой свечения ---------- */
+.fx-glow {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--fx-a);
+  background:
+    radial-gradient(
+      15rem 15rem at var(--fx-x) var(--fx-y),
+      rgba(233, 221, 210, 0.32),
+      rgba(175, 144, 114, 0.18) 32%,
+      rgba(112, 75, 75, 0.10) 55%,
+      rgba(10, 7, 5, 0) 78%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 221, 210, 0.45),
+    inset 0 0 22px rgba(184, 141, 120, 0.22);
+  transition: opacity 0.5s cubic-bezier(0.22, 0.8, 0.2, 1);
+  mix-blend-mode: screen;
+}
+
+/* Содержимое карточки и кнопки — всегда выше свечения. */
+.fx-btn > *:not(.fx-glow),
+.fx-card > *:not(.fx-glow),
+.fx-arrow > *:not(.fx-glow) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Наведение ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .fx-btn:hover,
+  .fx-card:hover,
+  .fx-arrow:hover {
+    --fx-a: 0.8;
+  }
+}
+
+/* ---------- Касание / нажатие: держится 700 мс ---------- */
+.fx-btn.is-pressed,
+.fx-card.is-pressed,
+.fx-arrow.is-pressed {
+  --fx-a: 1;
+}
+
+.fx-btn.is-pressed > .fx-glow,
+.fx-card.is-pressed > .fx-glow,
+.fx-arrow.is-pressed > .fx-glow {
+  transition-duration: 0.18s;
+  background:
+    radial-gradient(
+      18rem 18rem at var(--fx-x) var(--fx-y),
+      rgba(233, 221, 210, 0.48),
+      rgba(215, 185, 173, 0.26) 30%,
+      rgba(112, 75, 75, 0.16) 56%,
+      rgba(10, 7, 5, 0) 80%
+    );
+}
+
+/* ---------- Круглые стрелки внутри карточек ---------- */
+.fx-arrow {
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.fx-arrow > .fx-glow {
+  box-shadow: none;
+  background:
+    radial-gradient(
+      6rem 6rem at var(--fx-x) var(--fx-y),
+      rgba(233, 221, 210, 0.55),
+      rgba(215, 185, 173, 0.24) 42%,
+      rgba(10, 7, 5, 0) 78%
+    );
+}
+
+/* ---------- Пользователь просит меньше движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fx-glow {
+    transition: opacity 0.2s linear;
+  }
+}

@@ -1,0 +1,18 @@
+/* Заголовок «ПУТЬ ГЕРОИНИ» и подзаголовок: плавное появление + бегущий по буквам блик.
+   Разметка: <h1 class="hero-title">ПУТЬ ГЕРОИНИ</h1> <p class="hero-sub">…</p> */
+.hero-title, .hero-sub {
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-repeat: no-repeat;
+  /* светлый текст + более яркая полоса блика */
+  background-image: linear-gradient(100deg, #e9ddd2 0%, #e9ddd2 40%, #ffffff 50%, #e9ddd2 60%, #e9ddd2 100%);
+  background-size: 300% 100%; background-position: 100% 0;
+  /* вместо text-shadow: тот просвечивал бы сквозь прозрачный текст */
+  text-shadow: none;
+  filter: drop-shadow(0 2px 24px rgba(10,7,5,.75));
+  animation: text-in 1.3s cubic-bezier(.25,.6,.3,1) both, text-shine 3.6s ease-in-out 1.4s infinite;
+}
+.hero-sub { animation-delay: .35s, 1.75s; }
+@keyframes text-in { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+/* блик проходит слева направо, затем короткая пауза; время цикла — 3.6s */
+@keyframes text-shine { 0% { background-position: 100% 0; } 55% { background-position: 0% 0; } 100% { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-title, .hero-sub { animation:none; } }
