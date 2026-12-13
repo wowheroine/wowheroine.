@@ -110,3 +110,10 @@
   letter-spacing: .04em;
   text-shadow: 0 2px 12px rgba(10,5,8,.9), 0 0 3px rgba(10,5,8,.75);
 }
+/* Без переносов слов по слогам */
+html, body, body * {
+  hyphens: none !important;
+  -webkit-hyphens: none !important;
+  overflow-wrap: normal;
+  word-break: normal;
+}
