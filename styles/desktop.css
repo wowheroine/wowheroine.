@@ -1,0 +1,51 @@
+/* Широкие экраны: овалы в один ряд, рамки — двумя парами, hero на всю ширину. */
+
+@media (min-width: 769px) {
+  /* Баннер занимает первый экран, текст по центру поверх него. */
+  .hero {
+    min-height: 100svh;
+  }
+
+  .hero__image {
+    object-position: center top;
+  }
+
+  /* «Авторские продукты» — 3 овала строго в один горизонтальный ряд. */
+  .blobs {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .blobs .blob {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  /* Темы личного взаимодействия — по центру, одной колонкой. */
+  .frames:not(.frames--formats) {
+    max-width: 42rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .frames:not(.frames--formats) {
+    max-width: 46rem;
+  }
+
+  .blobs .blob {
+    max-width: 23rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container {
+    max-width: 80rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  .container {
+    max-width: 82rem;
+  }
+}

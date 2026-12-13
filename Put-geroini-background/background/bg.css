@@ -1,0 +1,36 @@
+/* ===== Непрерывный фон «Путь героини» =====
+   Подключение: <link rel="stylesheet" href="bg.css"> + <script src="bg.js" defer></script>
+   и один элемент <div class="bg" aria-hidden="true"></div> первым внутри <body>.
+   Контент страницы должен иметь position:relative (см. .page) и прозрачные разделы. */
+:root { --bg-layer-h: 1500px; --bg-overlap: 360px; }
+@media (max-width: 767px) { :root { --bg-layer-h: 1100px; --bg-overlap: 280px; } }
+
+html, body { background: #0e0b0b; }
+body { position: relative; margin: 0; }
+.page { position: relative; z-index: 1; }          /* весь ваш контент кладите в .page */
+
+.bg {
+  position: absolute; inset: 0; z-index: 0;
+  overflow: hidden; pointer-events: none;
+  background: #0e0b0b;
+}
+.bg__layer {
+  position: absolute; left: -2%; width: 104%;
+  height: var(--bg-layer-h);
+  background-size: cover; background-position: center;
+  will-change: transform;
+  /* края растворяются — стыков не видно */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+  animation: bg-drift 60s ease-in-out infinite alternate;
+}
+.bg__layer:nth-child(even) { animation-duration: 75s; animation-direction: alternate-reverse; }
+.bg__layer.is-flip { scale: 1 -1; }                  /* зеркало по вертикали для повторов */
+
+/* лёгкое затемнение центра, чтобы текст читался */
+.bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 100% at 50% 50%, rgba(14,11,11,.38), rgba(14,11,11,0) 80%);
+}
+@keyframes bg-drift { from { transform: translate3d(-1.2%, 0, 0); } to { transform: translate3d(1.2%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .bg__layer { animation: none; } }
