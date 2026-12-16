@@ -145,14 +145,62 @@ const products = [
     paymentUrl: 'https://payform.ru/6qcpmD6/', buyLabel: 'КУПИТЬ',
   },
   {
-    id: 'archetypes', tint: 'plum', icon: 'sun', title: 'АКТИВАЦИЯ КИСКИ', subtitle: 'ЦИФРОВОЙ ГАЙД', price: 990,
-    description: 'Сборник материалов для самостоятельной практики, посвященные женским архетипам, раскрепощению и смелости в самовыражении.',
-    composition: [],
-    sections: [
-      { title: 'Часть 1. «Разбуди свой архетип»', text: 'Ты сможешь исследовать разные стороны своей личности, увидеть сильные качества каждого архетипа и его теневые проявления, попробовать практики для раскрытия соответствующих состояний.' },
-      { title: 'Часть 2. «50 заданий для дерзкой Киски»', text: 'Подборка из 50 заданий на уверенность, раскрепощение, флирт, общение, проявление желаний и преодоление привычных ограничений.' },
-    ],
-    paragraphs: ['Задания помогают пробовать новые модели поведения, наблюдать за своими реакциями, свободнее взаимодействовать с окружающими и постепенно расширять зону привычного.'],
+    id: 'archetypes', tint: 'plum', icon: 'sun', title: 'АКТИВАЦИЯ КИСКИ', subtitle: 'ЦИФРОВОЙ ГАЙД И ПРАКТИКИ',
+    price: 990,
+    // Окно этой карточки: два продукта + комплект. Ссылка части 1 — та же, что была у кнопки «Купить».
+    split: {
+      parts: [
+        {
+          label: 'Часть 1',
+          title: 'Архетипы',
+          tag: 'Цифровой гайд',
+          text: 'Цифровой гайд для исследования женских архетипов, знакомства с разными гранями своей личности и расширения привычных способов самовыражения.',
+          blocks: [
+            { heading: 'Внутри:', points: [
+              'Знакомство с женскими архетипами.',
+              'Исследование сильных качеств и теневых проявлений каждого архетипа.',
+              'Практики для раскрытия соответствующих состояний.',
+              '50 заданий на уверенность, раскрепощение, флирт, общение и проявление желаний.',
+            ] },
+          ],
+          meaning: 'Лучше узнать себя, обнаружить новые грани своей личности и попробовать непривычные модели поведения.',
+          price: 990,
+          cta: 'Купить часть 1',
+        },
+        {
+          label: 'Часть 2',
+          title: 'Практики',
+          tag: 'Практическая программа',
+          text: 'Практическая программа для самостоятельной работы с телом, голосом и внутренними состояниями.',
+          blocks: [
+            { heading: 'Разблокировка тела', points: [
+              'Медитация любви к себе.',
+              'Практика принятия своего тела и работы со стыдом.',
+              'Телесная практика.',
+            ] },
+            { heading: 'Разблокировка голоса', points: [
+              'Техника «Голос Желаний».',
+              'Практика прямой просьбы сквозь стыд и страх.',
+            ] },
+            { heading: 'Разблокировка энергии', points: [
+              'Техника «Я Источник».',
+              'Якорение состояния.',
+            ] },
+          ],
+          meaning: 'Перейти от знакомства с собой к практическому опыту, свободнее проявлять желания и взаимодействовать с окружающим миром.',
+          price: 990,
+          url: 'https://payform.ru/7udfHXn/',
+          cta: 'Купить часть 2',
+        },
+      ],
+      bundle: {
+        text: 'Обе части «Активации киски».',
+        price: 1777,
+        oldPrice: 1980,
+        url: 'https://payform.ru/nvdfI5U/',
+        cta: 'Купить полный комплекс',
+      },
+    },
     paymentUrl: 'https://payform.ru/5udedil/', buyLabel: 'КУПИТЬ',
   },
   {
@@ -214,6 +262,32 @@ const list = (items=[]) => `<ul class="point-list">${items.map(t => `<li>${esc(t
 const paragraphs = (items = []) => items.map(t => `<p>${esc(t)}</p>`).join('');
 const formatBody = f => `<p>${esc(f.description)}</p>${list(f.points)}${paragraphs([f.details, f.conclusion, f.installments ? coachingPayment : ''].filter(Boolean))}`;
 const productBody = p => `<p>${esc(p.description)}</p>${p.compositionTitle ? `<h4>${esc(p.compositionTitle)}</h4>` : ''}${list(p.composition)}${(p.sections || []).map(s => `<h4>${esc(s.title)}</h4><p>${esc(s.text)}</p>`).join('')}${paragraphs(p.paragraphs)}`;
+
+// Окно продукта с несколькими частями: части и комплект идут сверху вниз.
+const partBlocks = part => (part.blocks || []).map(b => `<h4>${esc(b.heading)}</h4>${list(b.points)}`).join('');
+const splitProductBody = (p) => {
+  const s = p.split;
+  const bundle = s.bundle;
+  return `
+    ${s.parts.map((part, i) => `
+      ${i > 0 ? '<hr class="product-rule">' : ''}
+      <section class="product-part">
+        <p class="product-part__label">${esc(part.label)}</p>
+        <h3 class="product-part__title">${esc(part.title)}</h3>
+        <p class="product-part__tag">${esc(part.tag)}</p>
+        <p class="product-part__text">${esc(part.text)}</p>
+        ${partBlocks(part)}
+        <p class="product-part__meaning">${esc(part.meaning)}</p>
+        <p class="product-part__price">${esc(formatPrice(part.price))}</p>
+        <div class="product-part__cta">${button(part.url || p.paymentUrl, part.cta, 'buy')}</div>
+      </section>`).join('')}
+    <hr class="product-rule">
+    <section class="product-bundle">
+      <p class="product-part__text product-bundle__text">${esc(bundle.text)}</p>
+      <p class="product-part__price product-part__price--bundle">${esc(formatPrice(bundle.price))}${bundle.oldPrice ? `<s class="product-part__old">${esc(formatPrice(bundle.oldPrice))}</s>` : ''}</p>
+      <div class="product-part__cta">${button(bundle.url, bundle.cta, 'buy')}</div>
+    </section>`;
+};
 
 const {hero, labels, about, links, social} = siteConfig;
 const root = document.getElementById('root');
@@ -407,6 +481,22 @@ document.addEventListener('click', (e) => {
   if (!item) return;
 
   const isProduct = kind === 'product';
+
+  // Продукт из нескольких частей: своя разметка окна, без плашки и пилюль.
+  if (isProduct && item.split) {
+    document.getElementById('description-content').innerHTML = `
+      <h2 class="modal__title" id="description-title">${esc(item.title)}</h2>
+      <div class="description-divider">Описание продукта</div>
+      <div class="product-split">${splitProductBody(item)}</div>`;
+    dialogTrigger = trigger;
+    previousOverflow = document.documentElement.style.overflow;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    document.documentElement.style.overflow = 'hidden';
+    document.getElementById('description-close').focus();
+    return;
+  }
+
   let body, footer;
 
   if (isProduct) {
@@ -426,10 +516,13 @@ document.addEventListener('click', (e) => {
 
   const divider = isProduct ? 'Описание продукта' : kind === 'format' ? 'Описание формата' : 'Личное взаимодействие';
 
+  // Капсулы оставляем только у форматов работы: там это время и длительность.
+  const chips = kind === 'format' ? `<ul class="chip-list">${tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
+
   document.getElementById('description-content').innerHTML = `
     <h2 class="modal__title" id="description-title">${esc(item.title)}</h2>
     <div class="description-divider">${esc(divider)}</div>
-    <ul class="chip-list">${tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    ${chips}
     <div class="full-description">${body}</div>
     <div class="description-purchase">${footer}</div>`;
 
