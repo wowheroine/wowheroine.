@@ -450,13 +450,19 @@ root.innerHTML = `
 </main>
 
 <footer class="footer">
-  <nav class="footer__legal" aria-label="Юридическая информация">${siteConfig.legal.map(d => `<a href="${esc(asset(d.url))}" target="_blank" rel="noopener noreferrer">${esc(d.label)}</a>`).join('')}</nav>
+  <nav class="footer__legal" aria-label="Юридическая информация">${siteConfig.legal.map(d => `<button type="button" data-legal="${esc(d.id)}">${esc(d.label)}</button>`).join('')}</nav>
   <p class="footer__copy">© ${new Date().getFullYear()} ${esc(siteConfig.brand)}</p>
 </footer>
 
 <dialog id="description-dialog" class="description-dialog" aria-labelledby="description-title">
   <button class="modal__close" type="button" id="description-close" aria-label="Закрыть">×</button>
   <div id="description-content"></div>
+</dialog>
+
+<dialog id="legal-dialog" class="description-dialog legal-dialog" aria-labelledby="legal-title">
+  <button class="modal__close" type="button" id="legal-close" aria-label="Закрыть">×</button>
+  <h2 class="modal__title" id="legal-title"></h2>
+  <div class="legal-doc" id="legal-content"></div>
 </dialog>
 
 <dialog id="image-dialog" class="image-dialog" aria-label="Полноэкранный просмотр">
@@ -543,6 +549,65 @@ dialog.addEventListener('click', e => {
   if (e.target !== dialog) return;
   const r = dialog.getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+});
+
+// ---------- Юридические документы: текст открывается в окне, без скачивания ----------
+const legalDialog = document.getElementById('legal-dialog');
+let legalTrigger = null;
+let legalOverflow = '';
+let legalLocked = false;
+
+// Снимаем блокировку прокрутки сразу, не дожидаясь события close:
+// иначе при быстром повторном открытии в legalOverflow попадает 'hidden'.
+function releaseLegalScroll() {
+  if (!legalLocked) return;
+  legalLocked = false;
+  document.documentElement.style.overflow = legalOverflow;
+}
+
+function closeLegal() {
+  legalDialog.close();
+  releaseLegalScroll();
+  if (legalTrigger) legalTrigger.focus({preventScroll: true});
+}
+
+const legalBlockHtml = (b) => b.type === 'title' ? `<p class="legal-doc__title">${esc(b.text)}</p>`
+  : b.type === 'h' ? `<h3 class="legal-doc__h">${esc(b.text)}</h3>`
+  : `<p class="legal-doc__p">${esc(b.text)}</p>`;
+
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('[data-legal]');
+  if (!trigger) return;
+  const doc = legalDocuments.find(d => d.id === trigger.dataset.legal);
+  if (!doc) return;
+  document.getElementById('legal-title').textContent = doc.label;
+  // Первая строка документа обычно повторяет название — не дублируем её.
+  const blocks = doc.blocks.slice();
+  while (blocks.length && blocks[0].type === 'title' &&
+         blocks[0].text.toLowerCase() === doc.label.toLowerCase()) blocks.shift();
+  document.getElementById('legal-content').innerHTML = blocks.map(legalBlockHtml).join('');
+  legalTrigger = trigger;
+  if (!legalLocked) {
+    legalOverflow = document.documentElement.style.overflow;
+    legalLocked = true;
+  }
+  legalDialog.showModal();
+  legalDialog.scrollTop = 0;
+  document.documentElement.style.overflow = 'hidden';
+  document.getElementById('legal-close').focus();
+});
+
+document.getElementById('legal-close').addEventListener('click', closeLegal);
+legalDialog.addEventListener('close', () => {
+  // Окно могли успеть открыть снова — тогда блокировку не снимаем.
+  if (legalDialog.open) return;
+  releaseLegalScroll();
+  if (legalTrigger) legalTrigger.focus({preventScroll: true});
+});
+legalDialog.addEventListener('click', e => {
+  if (e.target !== legalDialog) return;
+  const r = legalDialog.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeLegal();
 });
 
 // Карточки-«кнопки» (не <button>): открываем по Enter / Space.
